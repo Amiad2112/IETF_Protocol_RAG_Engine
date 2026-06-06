@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>IETF RFC Protocol Expert</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .chat-box { height: 500px; overflow-y: scroll; background: white; border-radius: 8px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .user-msg { background-color: #0d6efd; color: white; border-radius: 15px 15px 0 15px; padding: 10px 15px; margin-bottom: 15px; float: right; clear: both; max-width: 75%; }
+        .ai-msg { background-color: #e9ecef; color: #212529; border-radius: 15px 15px 15px 0; padding: 10px 15px; margin-bottom: 15px; float: left; clear: both; max-width: 75%; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="text-primary">IETF Protocol Engine</h2>
+                <button onclick="clearChat()" class="btn btn-outline-danger btn-sm">Clear History</button>
+            </div>
+            
+            <!-- Added id="chatBox" -->
+            <div class="chat-box border mb-3" id="chatBox">
+                {% if chat_history|length == 0 %}
+                    <p class="text-muted text-center mt-5" id="welcomeText">Ask me anything about your loaded network protocols...</p>
+                {% endif %}
+                {% for turn in chat_history %}
+                    {% if turn.role == 'user' %}
+                        <div class="user-msg">{{ turn.content }}</div>
+                    {% else %}
+                        <div class="ai-msg">{{ turn.content }}</div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            
+            <!-- Added id="queryForm" -->
+            <form method="POST" action="/" id="queryForm">
+                <div class="input-group">
+                    <!-- Added id="messageInput" -->
+                    <input type="text" name="message" id="messageInput" class="form-control" placeholder="Ask a follow up question..." required autocomplete="off">
+                    <button class="btn btn-primary" type="submit" id="sendBtn">Send</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const chatBox = document.getElementById('chatBox');
+    const queryForm = document.getElementById('queryForm');
+    const messageInput = document.getElementById('messageInput');
+    const welcomeText = document.getElementById('welcomeText');
+
+    // Function to scroll chat smoothly to the bottom
+    function scrollToBottom() {
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Auto Scroll on initial page load
+    scrollToBottom();
+
+    // Intercept form submission to append text instantly
+    queryForm.addEventListener('submit', function(e) {
+        const userText = messageInput.value.trim();
+        if (!userText) return;
+
+        // 1. Remove the gray welcome text if it exists
+        if (welcomeText) {
+            welcomeText.remove();
+        }
+
+        // 2. Dynamically create and inject the User's Message Bubble
+        const userBubble = document.createElement('div');
+        userBubble.className = 'user-msg';
+        userBubble.textContent = userText;
+        chatBox.appendChild(userBubble);
+
+        // 3. Dynamically create and inject a temporary "Thinking..." placeholder
+        const thinkingBubble = document.createElement('div');
+        thinkingBubble.className = 'ai-msg text-muted';
+        thinkingBubble.id = 'thinkingPlaceholder';
+        thinkingBubble.innerHTML = '<em>Optimizing query and retrieving protocol context...</em>';
+        chatBox.appendChild(thinkingBubble);
+
+        // 4. Force view scroll to match the newly added bubbles
+        scrollToBottom();
+
+        // 5. Disable input field and button so user can't double-submit while pipeline executes
+        messageInput.readOnly = true;
+        document.getElementById('sendBtn').disabled = true;
+    });
+
+    function clearChat() {
+        fetch('/clear', {method: 'POST'})
+        .then(() => {
+            window.location.href = "/";
+        });
+    }
+</script>
+</body>
+</html>

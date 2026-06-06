@@ -1,0 +1,19 @@
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# Local Vector Database Files
+chroma_db/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+#Ignore local environment variables
+.env
+
+# Hugging Face / Transformers local cache (if downloaded inside project root)
+.cache/
